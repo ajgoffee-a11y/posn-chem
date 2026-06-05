@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบฝึกทำข้อสอบ สอวน. เคมี ค่าย 1</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1e2a3a;--mut:#6b7a90;--acc:#1d6fd1;--accd:#155bb0;--ok:#1d9e55;--bad:#d64545;--warn:#c98a12;--line:#dfe6ef}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,'Leelawadee UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#143d6b,#1d6fd1);color:#fff;padding:18px 16px;border-radius:0 0 14px 14px}
+header h1{font-size:1.25rem}
+header p{opacity:.85;font-size:.85rem;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(20,40,80,.06)}
+h2{font-size:1.02rem;margin-bottom:10px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.topic{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:.86rem;background:#fbfcfe}
+.topic:hover{border-color:var(--acc)}
+.topic input{accent-color:var(--acc);width:16px;height:16px;flex:none}
+.topic .cnt{margin-left:auto;color:var(--mut);font-size:.75rem;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:.88rem}
+.row label{display:flex;align-items:center;gap:6px}
+select,input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:.88rem;background:#fff}
+.btn{display:inline-block;border:none;border-radius:9px;padding:11px 22px;font-size:.95rem;cursor:pointer;font-family:inherit}
+.btn-p{background:var(--acc);color:#fff}.btn-p:hover{background:var(--accd)}
+.btn-g{background:#e8edf5;color:var(--ink)}.btn-g:hover{background:#dbe3ef}
+.btn-ok{background:var(--ok);color:#fff}.btn-bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut);font-size:.82rem}
+.qimg{width:100%;border:1px solid var(--line);border-radius:8px;margin-top:8px;background:#fff}
+.choices{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ch{flex:1;min-width:70px;padding:13px 0;font-size:1.15rem;font-weight:600;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:center}
+.ch:hover{border-color:var(--acc);background:#f0f6ff}
+.ch.sel{border-color:var(--acc);background:#e3efff}
+.ch.correct{border-color:var(--ok);background:#e4f7ec}
+.ch.wrong{border-color:var(--bad);background:#fdeaea}
+.feedback{margin-top:12px;padding:12px;border-radius:9px;font-size:.92rem;display:none}
+.fb-ok{background:#e4f7ec;border:1px solid #bfe8cf;color:#14693a}
+.fb-bad{background:#fdeaea;border:1px solid #f3c6c6;color:#9c2f2f}
+.fb-info{background:#fff7e6;border:1px solid #efdcad;color:#7a5a10}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{background:#e8edf5;border-radius:999px;padding:4px 12px;font-size:.8rem;color:var(--ink)}
+.prog{height:7px;background:#e3e9f2;border-radius:99px;margin-top:10px;overflow:hidden}
+.prog>div{height:100%;background:var(--acc);width:0%;transition:width .25s}
+.solbox{display:none;margin-top:12px;border-top:2px dashed var(--line);padding-top:10px}
+.navbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.qbox{border:1.5px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:.8rem;cursor:pointer;background:#fff}
+.qbox.ok{border-color:var(--ok);background:#e4f7ec}
+.qbox.bad{border-color:var(--bad);background:#fdeaea}
+.qbox.skip{border-color:var(--warn);background:#fff7e6}
+.score{font-size:2rem;font-weight:700;color:var(--acc)}
+table.tsum{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86rem}
+table.tsum th,table.tsum td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+table.tsum th{background:#eef3fa}
+table.tsum td:first-child,table.tsum th:first-child{text-align:left}
+.hidden{display:none!important}
+.selbar{display:flex;gap:8px;margin-bottom:10px}
+.selbar .mini{font-size:.78rem;padding:5px 12px;border-radius:99px;background:#e8edf5;border:none;cursor:pointer}
+.wrans{margin-top:10px}
+.wrans textarea{width:100%;min-height:46px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:.9rem}
+.anskey{background:#eef7ff;border:1px solid #cfe4fb;border-radius:9px;padding:10px 12px;margin-top:10px;font-size:.92rem;display:none}
+footer{margin:24px 0 14px;text-align:center;color:var(--mut);font-size:.76rem}
+@media(max-width:600px){.ch{min-width:60px;padding:11px 0}}
+.qtext{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;line-height:1.9;font-size:1.02em;white-space:pre-wrap;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0">
+<h1>🧪 ระบบฝึกทำข้อสอบ สอวน. เคมี ค่าย 1</h1>
+<p>คลังข้อสอบเก่าแยกตามหัวข้อ (10 years OLYMPIC CHEMISTRY) — เลือกหัวข้อ ฝึกทำ ตรวจคำตอบ พร้อมวิธีทำละเอียด</p>
+</div></header>
+<div class="wrap">
+
+<!-- ===== SETUP ===== -->
+<div id="vSetup">
+  <div class="card">
+    <h2>1) เลือกหัวข้อที่ต้องการฝึก</h2>
+    <div class="selbar">
+      <button class="mini" onclick="selAll(true)">เลือกทั้งหมด</button>
+      <button class="mini" onclick="selAll(false)">ล้างทั้งหมด</button>
+    </div>
+    <div class="topics" id="topicList"></div>
+  </div>
+  <div class="card">
+    <h2>2) ตั้งค่าชุดฝึก</h2>
+    <div class="row">
+      <label>ประเภทข้อ:
+        <select id="optType">
+          <option value="all">ทั้งหมด</option>
+          <option value="mc">ปรนัย (ตรวจอัตโนมัติ)</option>
+          <option value="wr">เขียนตอบ/คำนวณ</option>
+        </select>
+      </label>
+      <label>จำนวนข้อ:
+        <select id="optCount">
+          <option value="10">10</option><option value="20">20</option>
+          <option value="30">30</option><option value="50">50</option>
+          <option value="all">ทุกข้อที่เลือก</option>
+        </select>
+      </label>
+      <label>ปีข้อสอบ:
+        <select id="optYear">
+          <option value="all">ทุกปี</option>
+          <option value="old">เฉพาะข้อสอบเก่า (2558-2567)</option>
+          <option value="68">เฉพาะปีล่าสุด 2568</option>
+          <option value="G">เฉพาะข้อสอบเก็ง (AI)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optShuffle" checked> สุ่มลำดับข้อ</label>
+    </div>
+    <div class="row">
+      <label>โหมด:
+        <select id="optMode">
+          <option value="tutor">โหมดติว — เฉลยทันทีทีละข้อ</option>
+          <option value="exam">โหมดสอบ — ตรวจรวมตอนจบ</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-p" onclick="startQuiz()">▶ เริ่มทำข้อสอบ</button>
+      <span class="muted" id="poolInfo"></span>
+    </div>
+  </div>
+  <div class="card" id="statCard">
+    <h2>สถิติการฝึกของฉัน</h2>
+    <div id="statBody" class="muted">ยังไม่มีประวัติการฝึก</div>
+    <div class="row"><button class="btn btn-g" style="padding:7px 14px;font-size:.8rem" onclick="clearStats()">ล้างสถิติ</button></div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="vQuiz" class="hidden">
+  <div class="card">
+    <div class="topbar">
+      <span class="pill" id="qPos"></span>
+      <span class="pill" id="qTopic"></span>
+      <span class="pill" id="qYear"></span>
+      <button class="btn btn-g" style="padding:6px 14px;font-size:.8rem" onclick="quitQuiz()">ออก</button>
+    </div>
+    <div class="prog"><div id="qProg"></div></div>
+    <div id="qImgs"></div>
+    <div id="mcArea" class="choices"></div>
+    <div id="wrArea" class="wrans hidden">
+      <textarea id="wrInput" placeholder="พิมพ์คำตอบของคุณ (เพื่อบันทึกไว้เทียบเฉลย)"></textarea>
+      <div class="navbtns">
+        <button class="btn btn-p" id="wrReveal" onclick="revealWr()">ดูเฉลย</button>
+      </div>
+      <div class="anskey" id="ansKey"></div>
+      <div class="navbtns hidden" id="wrJudge">
+        <span style="align-self:center;font-size:.9rem">คำตอบของคุณถูกหรือไม่?</span>
+        <button class="btn btn-ok" onclick="judgeWr(true)">✓ ถูก</button>
+        <button class="btn btn-bad" onclick="judgeWr(false)">✗ ผิด</button>
+      </div>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="solbox" id="solBox"></div>
+    <div class="navbtns">
+      <button class="btn btn-g" id="btnSol" onclick="toggleSol()" disabled>📖 ดูวิธีทำ</button>
+      <button class="btn btn-g" id="btnSkip" onclick="skipQ()">ข้ามข้อนี้</button>
+      <button class="btn btn-p hidden" id="btnNext" onclick="nextQ()">ข้อถัดไป ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div id="vResult" class="hidden">
+  <div class="card" style="text-align:center">
+    <h2>ผลการฝึก</h2>
+    <div class="score" id="rScore"></div>
+    <div class="muted" id="rDetail"></div>
+  </div>
+  <div class="card">
+    <h2>คะแนนแยกตามหัวข้อ</h2>
+    <table class="tsum"><thead><tr><th>หัวข้อ</th><th>ทำ</th><th>ถูก</th><th>%</th></tr></thead><tbody id="rTopicRows"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>รายข้อ (กดเพื่อทบทวน)</h2>
+    <div class="sumgrid" id="rGrid"></div>
+  </div>
+  <div class="navbtns" style="margin-top:14px">
+    <button class="btn btn-p" onclick="retryWrong()" id="btnRetry">ทำซ้ำเฉพาะข้อที่ผิด</button>
+    <button class="btn btn-g" onclick="backHome()">กลับหน้าหลัก</button>
+  </div>
+</div>
+
+<!-- ===== REVIEW ===== -->
+<div id="vReview" class="hidden">
+  <div class="card">
+    <div class="topbar"><span class="pill" id="rvTitle"></span>
+      <button class="btn btn-g" style="padding:6px 14px;font-size:.8rem" onclick="closeReview()">กลับหน้าผล</button></div>
+    <div id="rvBody"></div>
+  </div>
+</div>
+
+<footer>คลังข้อสอบจากเอกสาร "10 years OLYMPIC CHEMISTRY (topicly)" • สร้างเพื่อใช้ฝึกฝนภายในเท่านั้น</footer>
+</div>
+<script>
+const BANK=__DATA__;
+const TOPICS={"02":"ความปลอดภัยและทักษะในปฏิบัติการเคมี","03":"อะตอมและตารางธาตุ","04":"สเปกตรัมและการคำนวณ","05":"การจัดเรียงอิเล็กตรอน","06":"สมบัติตามตารางธาตุ","07":"เคมีนิวเคลียร์","08A":"พันธะเคมี: การจำแนกชนิดพันธะ","08B":"พันธะเคมี: พันธะไอออนิก","08C":"พันธะเคมี: พันธะโคเวเลนต์","09":"โมลและสูตรเคมี","10":"สารละลาย","11":"สมบัติคอลลิเกทีฟ","12":"ปริมาณสารสัมพันธ์","13":"ของแข็งและของเหลว","14":"แก๊สและสมบัติของแก๊ส","15":"เนื้อหาพิเศษ (ไม่มีเฉลยจากผู้จัดทำ)"};
+const ORDER=["02","03","04","05","06","07","08A","08B","08C","09","10","11","12","13","14","15"];
+let quiz=[],idx=0,results=[],mode='tutor',answered=false;
+
+/* ---------- setup ---------- */
+function init(){
+  const tl=document.getElementById('topicList');
+  ORDER.forEach(t=>{
+    const qs=BANK.filter(b=>b.t===t);
+    const mc=qs.filter(q=>q.ty==='mc').length;
+    const lab=document.createElement('label');lab.className='topic';
+    lab.innerHTML=`<input type="checkbox" value="${t}" onchange="updPool()"><span>${TOPICS[t]}</span><span class="cnt">${qs.length} ข้อ (ปรนัย ${mc})</span>`;
+    tl.appendChild(lab);
+  });
+  document.getElementById('optType').onchange=updPool;
+  updPool();renderStats();
+}
+function selAll(v){document.querySelectorAll('#topicList input').forEach(c=>c.checked=v);updPool();}
+function pool(){
+  const ts=[...document.querySelectorAll('#topicList input:checked')].map(c=>c.value);
+  const ty=document.getElementById('optType').value;
+  const yr=document.getElementById('optYear').value;
+  return BANK.filter(b=>ts.includes(b.t)&&(ty==='all'||b.ty===ty)&&yrMatch(b,yr));
+}
+function yrMatch(b,yr){
+  if(yr==='all')return true;
+  if(yr==='68')return b.y==='68';
+  if(yr==='G')return b.y==='G';
+  return b.y!=='68'&&b.y!=='G'; // old
+}
+function updPool(){
+  const p=pool();
+  document.getElementById('poolInfo').textContent=p.length?`มีข้อสอบที่ตรงเงื่อนไข ${p.length} ข้อ`:'ยังไม่ได้เลือกหัวข้อ';
+}
+function startQuiz(){
+  let p=pool();
+  if(!p.length){alert('กรุณาเลือกหัวข้ออย่างน้อย 1 หัวข้อ');return;}
+  if(document.getElementById('optShuffle').checked)p=p.slice().sort(()=>Math.random()-.5);
+  else p=p.slice().sort((a,b)=>a.t.localeCompare(b.t)||a.n-b.n);
+  const c=document.getElementById('optCount').value;
+  if(c!=='all')p=p.slice(0,parseInt(c));
+  mode=document.getElementById('optMode').value;
+  quiz=p;idx=0;results=quiz.map(()=>({state:'pending',pick:null,wr:''}));
+  show('vQuiz');renderQ();
+}
+function show(id){['vSetup','vQuiz','vResult','vReview'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));window.scrollTo(0,0);}
+
+/* ---------- quiz ---------- */
+function qBody(q){return (q.qx?`<div class="qtext">${escapeHtml(q.qx)}</div>`:'')+q.qi.map(s=>`<img class="qimg" src="${s}" loading="lazy">`).join('');}
+function renderQ(){
+  const q=quiz[idx];answered=false;
+  document.getElementById('qPos').textContent=`ข้อ ${idx+1} / ${quiz.length}`;
+  document.getElementById('qTopic').textContent=TOPICS[q.t].split(':')[0]+(q.t.startsWith('08')?': '+TOPICS[q.t].split(': ')[1]:'');
+  document.getElementById('qYear').textContent=q.y==='G'?'ข้อสอบเก็ง (สร้างตามแนวปี 66-68)':(q.y?`ข้อสอบปี 25${q.y}`+(q.y==='68'?' (ล่าสุด)':''):'ไม่ระบุปี');
+  document.getElementById('qProg').style.width=(idx/quiz.length*100)+'%';
+  document.getElementById('qImgs').innerHTML=qBody(q);
+  const fb=document.getElementById('fb');fb.style.display='none';fb.className='feedback';
+  document.getElementById('solBox').style.display='none';document.getElementById('solBox').innerHTML='';
+  document.getElementById('btnSol').disabled=true;
+  document.getElementById('btnNext').classList.add('hidden');
+  document.getElementById('btnSkip').classList.remove('hidden');
+  const mc=document.getElementById('mcArea'),wr=document.getElementById('wrArea');
+  if(q.ty==='mc'){
+    mc.classList.remove('hidden');wr.classList.add('hidden');
+    mc.innerHTML=['ก','ข','ค','ง'].map(l=>`<button class="ch" data-l="${l}" onclick="pickMc('${l}')">${l}</button>`).join('');
+    if(!q.a){noteNoKey();}
+  }else{
+    mc.classList.add('hidden');wr.classList.remove('hidden');
+    document.getElementById('wrInput').value='';
+    document.getElementById('ansKey').style.display='none';
+    document.getElementById('wrJudge').classList.add('hidden');
+    document.getElementById('wrReveal').disabled=false;
+    if(!q.a&&!q.si.length){noteNoKey();}
+  }
+}
+function noteNoKey(){
+  const fb=document.getElementById('fb');
+  fb.className='feedback fb-info';fb.style.display='block';
+  fb.textContent='ข้อนี้ผู้จัดทำเอกสารไม่ได้ให้เฉลยไว้ — ใช้ฝึกคิดและตรวจกับครูผู้สอน';
+}
+function pickMc(l){
+  if(answered)return;
+  const q=quiz[idx],r=results[idx];
+  r.pick=l;
+  if(mode==='exam'){
+    document.querySelectorAll('#mcArea .ch').forEach(b=>b.classList.toggle('sel',b.dataset.l===l));
+    r.state='done';
+    setTimeout(nextQ,250);return;
+  }
+  answered=true;
+  const correct=q.a&&q.a.includes(l);
+  r.state=q.a?(correct?'ok':'bad'):'done';
+  document.querySelectorAll('#mcArea .ch').forEach(b=>{
+    if(q.a&&q.a.includes(b.dataset.l))b.classList.add('correct');
+    if(b.dataset.l===l&&q.a&&!correct)b.classList.add('wrong');
+    if(b.dataset.l===l&&!q.a)b.classList.add('sel');
+  });
+  const fb=document.getElementById('fb');
+  if(q.a){
+    fb.className='feedback '+(correct?'fb-ok':'fb-bad');
+    fb.textContent=(correct?'✓ ถูกต้อง! ':'✗ ยังไม่ถูก ')+`เฉลย: ${q.a.join(' หรือ ')}`+(q.ax?' (เฉลยมีหมายเหตุ ดูในวิธีทำ)':'');
+    fb.style.display='block';
+  }
+  afterAnswer();
+}
+function revealWr(){
+  const q=quiz[idx];
+  const ak=document.getElementById('ansKey');
+  ak.innerHTML=q.a?`<b>แนวคำตอบ:</b> ${escapeHtml(q.a).replaceAll(' | ','<br>')}`:'<b>ข้อนี้ไม่มีเฉลยสรุปในไฟล์</b> — ดูจากวิธีทำละเอียด';
+  ak.style.display='block';
+  document.getElementById('wrReveal').disabled=true;
+  document.getElementById('wrJudge').classList.remove('hidden');
+  results[idx].wr=document.getElementById('wrInput').value;
+  afterAnswer(true);
+}
+function judgeWr(ok){
+  results[idx].state=ok?'ok':'bad';answered=true;
+  document.getElementById('wrJudge').classList.add('hidden');
+  const fb=document.getElementById('fb');
+  fb.className='feedback '+(ok?'fb-ok':'fb-bad');
+  fb.textContent=ok?'✓ บันทึกว่าตอบถูก':'✗ บันทึกว่าตอบผิด — ลองดูวิธีทำเพื่อทบทวน';
+  fb.style.display='block';
+  document.getElementById('btnNext').classList.remove('hidden');
+  document.getElementById('btnSkip').classList.add('hidden');
+}
+function afterAnswer(keepNextHidden){
+  document.getElementById('btnSol').disabled=!(quiz[idx].si.length||quiz[idx].sx);
+  if(!keepNextHidden){
+    document.getElementById('btnNext').classList.remove('hidden');
+    document.getElementById('btnSkip').classList.add('hidden');
+  }
+}
+function toggleSol(){
+  const q=quiz[idx],sb=document.getElementById('solBox');
+  if(sb.style.display==='block'){sb.style.display='none';return;}
+  let h='<h2>วิธีทำ / เฉลยละเอียด</h2>';
+  if(q.sx)h+=`<div class="anskey" style="display:block">${escapeHtml(q.sx)}</div>`;
+  h+=q.si.map(s=>`<img class="qimg" src="${s}" loading="lazy">`).join('');
+  sb.innerHTML=h;sb.style.display='block';
+}
+function skipQ(){results[idx].state='skip';nextQ();}
+function nextQ(){
+  if(idx<quiz.length-1){idx++;renderQ();}
+  else finishQuiz();
+}
+function quitQuiz(){if(confirm('ออกจากชุดฝึกนี้?'))finishQuiz();}
+function finishQuiz(){
+  if(mode==='exam'){
+    quiz.forEach((q,i)=>{
+      const r=results[i];
+      if(r.state==='done'&&q.ty==='mc')r.state=q.a?(q.a.includes(r.pick)?'ok':'bad'):'skip';
+      else if(r.state==='pending')r.state='skip';
+    });
+  }
+  saveStats();renderResult();show('vResult');
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+  const done=results.filter(r=>r.state==='ok'||r.state==='bad');
+  const ok=results.filter(r=>r.state==='ok').length;
+  document.getElementById('rScore').textContent=`${ok} / ${done.length}`;
+  document.getElementById('rDetail').textContent=`จากทั้งหมด ${quiz.length} ข้อ (ข้าม/ไม่มีเฉลย ${quiz.length-done.length} ข้อ)`;
+  const per={};
+  quiz.forEach((q,i)=>{
+    const r=results[i];if(r.state!=='ok'&&r.state!=='bad')return;
+    per[q.t]=per[q.t]||{d:0,o:0};per[q.t].d++;if(r.state==='ok')per[q.t].o++;
+  });
+  document.getElementById('rTopicRows').innerHTML=ORDER.filter(t=>per[t]).map(t=>{
+    const p=per[t],pc=Math.round(p.o/p.d*100);
+    return `<tr><td>${TOPICS[t]}</td><td>${p.d}</td><td>${p.o}</td><td style="color:${pc>=70?'var(--ok)':pc>=40?'var(--warn)':'var(--bad)'};font-weight:600">${pc}%</td></tr>`;
+  }).join('');
+  document.getElementById('rGrid').innerHTML=quiz.map((q,i)=>{
+    const st=results[i].state,cls=st==='ok'?'ok':st==='bad'?'bad':'skip';
+    return `<div class="qbox ${cls}" onclick="review(${i})">${TOPICS[q.t].split(':')[0].slice(0,12)}<br>ข้อ ${q.n}</div>`;
+  }).join('');
+  document.getElementById('btnRetry').disabled=!results.some(r=>r.state==='bad');
+}
+function review(i){
+  const q=quiz[i];
+  document.getElementById('rvTitle').textContent=`${TOPICS[q.t]} — ข้อ ${q.n}`+(q.y==='G'?' (ข้อสอบเก็ง)':(q.y?` (ปี 25${q.y})`:''));
+  let h=qBody(q);
+  if(q.a)h+=`<div class="anskey" style="display:block"><b>เฉลย:</b> ${Array.isArray(q.a)?q.a.join(' หรือ '):escapeHtml(q.a).replaceAll(' | ','<br>')}</div>`;
+  if(q.sx)h+=`<div class="anskey" style="display:block">${escapeHtml(q.sx)}</div>`;
+  if(q.si.length)h+='<h2 style="margin-top:12px">วิธีทำ</h2>'+q.si.map(s=>`<img class="qimg" src="${s}">`).join('');
+  document.getElementById('rvBody').innerHTML=h;
+  show('vReview');
+}
+function closeReview(){show('vResult');}
+function retryWrong(){
+  const wrong=quiz.filter((q,i)=>results[i].state==='bad');
+  quiz=wrong.sort(()=>Math.random()-.5);idx=0;results=quiz.map(()=>({state:'pending',pick:null,wr:''}));
+  mode='tutor';show('vQuiz');renderQ();
+}
+function backHome(){show('vSetup');renderStats();}
+
+/* ---------- stats ---------- */
+function loadStats(){try{return JSON.parse(localStorage.getItem('posnchem')||'{}');}catch(e){return{};}}
+function saveStats(){
+  try{
+    const s=loadStats();s.topics=s.topics||{};
+    quiz.forEach((q,i)=>{
+      const r=results[i];if(r.state!=='ok'&&r.state!=='bad')return;
+      const t=s.topics[q.t]=s.topics[q.t]||{d:0,o:0};
+      t.d++;if(r.state==='ok')t.o++;
+    });
+    s.sessions=(s.sessions||0)+1;
+    localStorage.setItem('posnchem',JSON.stringify(s));
+  }catch(e){}
+}
+function renderStats(){
+  const s=loadStats();
+  if(!s.topics||!Object.keys(s.topics).length){document.getElementById('statBody').innerHTML='ยังไม่มีประวัติการฝึก';return;}
+  let h='<table class="tsum"><thead><tr><th>หัวข้อ</th><th>ทำสะสม</th><th>ถูก</th><th>%</th></tr></thead><tbody>';
+  ORDER.filter(t=>s.topics[t]).forEach(t=>{
+    const p=s.topics[t],pc=Math.round(p.o/p.d*100);
+    h+=`<tr><td>${TOPICS[t]}</td><td>${p.d}</td><td>${p.o}</td><td style="color:${pc>=70?'var(--ok)':pc>=40?'var(--warn)':'var(--bad)'};font-weight:600">${pc}%</td></tr>`;
+  });
+  document.getElementById('statBody').innerHTML=h+'</tbody></table>';
+}
+function clearStats(){if(confirm('ล้างสถิติทั้งหมด?')){try{localStorage.removeItem('posnchem');}catch(e){}renderStats();}}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+init();
+</script>
+</body>
+</html>
